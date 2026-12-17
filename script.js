@@ -1,13 +1,22 @@
 const sidebar=document.getElementById("sidebar");
 const menuButton=document.getElementById("menuButton");
 const menuOverlay=document.getElementById("menuOverlay");
-const toast=document.getElementById("toast");
+const previewModal=document.getElementById("previewModal");
+const previewFrame=document.getElementById("previewFrame");
+const previewImage=document.getElementById("previewImage");
+const previewTitle=document.getElementById("previewTitle");
+const previewNote=document.getElementById("previewNote");
+const previewOpen=document.getElementById("previewOpen");
+const previewDownload=document.getElementById("previewDownload");
 function closeMenu(){sidebar.classList.remove("open");menuOverlay.classList.remove("show");document.body.classList.remove("menu-open");menuButton.setAttribute("aria-expanded","false")}
 menuButton.addEventListener("click",()=>{const isOpen=sidebar.classList.toggle("open");menuOverlay.classList.toggle("show",isOpen);document.body.classList.toggle("menu-open",isOpen);menuButton.setAttribute("aria-expanded",String(isOpen))});
 menuOverlay.addEventListener("click",closeMenu);
 document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",closeMenu));
 document.getElementById("printPortfolio").addEventListener("click",()=>window.print());
-document.querySelectorAll(".document-button").forEach(button=>button.addEventListener("click",()=>{toast.textContent=button.dataset.placeholder+" — add your actual file later.";toast.classList.add("show");window.setTimeout(()=>toast.classList.remove("show"),2800)}));
+document.querySelectorAll(".document-thumbnail, .has-image").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();const isImage=link.classList.contains("has-image");const thumbnail=link.querySelector("img");const figure=link.closest("figure");const caption=figure&&figure.querySelector("figcaption");const card=link.closest("article");const heading=card&&card.querySelector("h3");const title=link.dataset.title||(caption?caption.textContent.trim():heading?heading.textContent.trim():thumbnail.alt);previewTitle.textContent=title;previewNote.textContent=link.dataset.note||(isImage?"Previewing the original image.":"Previewing the provided PDF.");previewFrame.hidden=isImage;previewImage.hidden=!isImage;if(isImage){previewImage.src=link.href;previewImage.alt=thumbnail.alt;previewImage.title=title;previewFrame.src="about:blank"}else{previewImage.removeAttribute("src");previewImage.alt="";previewFrame.src=link.href;previewFrame.title=title+" preview"}previewOpen.href=link.href;previewDownload.href=link.href;previewDownload.download=link.dataset.previewName||decodeURIComponent(link.href.split("/").pop());previewModal.showModal()}));
+document.getElementById("closePreview").addEventListener("click",()=>previewModal.close());
+previewModal.addEventListener("click",event=>{if(event.target===previewModal)previewModal.close()});
+previewModal.addEventListener("close",()=>{previewFrame.src="about:blank";previewFrame.hidden=false;previewImage.removeAttribute("src");previewImage.hidden=true});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add("visible")}),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(element=>revealObserver.observe(element));
 const sections=[...document.querySelectorAll("main section[id]")];
